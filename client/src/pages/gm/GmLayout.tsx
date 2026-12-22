@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import type { RoomState, Sheet } from '@shared/types';
+import { ConnectionBadge } from '../../components/ConnectionBadge';
+import { onEveryConnect, socket } from '../../lib/socket';
+import { gmTokens } from '../../lib/storage';
+import { useDebouncedSender } from '../../lib/useDebouncedSender';
+
+export interface GmContext {
+  room: RoomState;
+  updateSheet: (playerId: string, sheet: Sheet) => void;
+}
+
+export const useGm = () => useOutletContext<GmContext>();
+
+const NAV = [
+  { to: 'mapa', label: 'Hexcrawl' },
+  { to: 'npcs', label: "NPC's" },
+  { to: 'tabelas', label: 'Tabelas' },
+  { to: 'jogadores', label: 'Jogadores' },
+];
+
+export function GmLayout() {
+  const { roomId = '' } = useParams();
+  const navigate = useNavigate();
+  const [room, setRoom] = useState<RoomState | null>(null);
+  const [error, setError] = useState('');
+  const { send, isPending } = useDebouncedSender(300);
+  const token = gmTokens.get(roomId);
+
+  useEffect(() => {
+    if (!token) {
+      setError('Você não é o mestre desta sessão neste navegador.');
+      return;
+    }
+
+    // Edições locais ainda não enviadas têm prioridade sobre o que vem do servidor.
+    const keepPending = (incoming: RoomState) => (prev: RoomState | null): RoomState => ({
+      ...incoming,
+      players: incoming.players.map((p) => {
+        const local = prev?.players.find((x) => x.id === p.id);
+        return local && isPending(p.id) ? { ...p, sheet: local.sheet } : p;
+      }),
+    });
+
+    const enter = () =>
+      socket.emit('gm:enter', { roomId, gmToken: token }, (res) => {
+        if (!res.ok) return setError(res.error);
+        setRoom(keepPending(res.room));
+      });
+    const onState = (state: RoomState) => setRoom(keepPending(state));
+    const onChanged = ({ playerId, sheet }: { playerId: string; sheet: Sheet }) => {
+      if (isPending(playerId)) return;
+      setRoom((r) => r && { ...r, players: r.players.map((p) => (p.id === playerId ? { ...p, sheet } : p)) });
+    };
+    const onClosed = () => {
+      gmTokens.remove(roomId);
+      navigate('/mestre');
+    };
+
+    socket.on('room:state', onState);
+    socket.on('sheet:changed', onChanged);
+    socket.on('room:closed', onClosed);
+    const stop = onEveryConnect(enter);
+    return () => {
+      stop();
+      socket.off('room:state', onState);
+      socket.off('sheet:changed', onChanged);
+      socket.off('room:closed', onClosed);
+      socket.emit('room:leave');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId, token]);
+
+  const updateSheet = useCallback(
+    (playerId: string, sheet: Sheet) => {
+      setRoom((r) => r && { ...r, players: r.players.map((p) => (p.id === playerId ? { ...p, sheet } : p)) });
+      send(playerId, () => socket.emit('sheet:update', { roomId, playerId, sheet }));
+    },
+    [roomId, send],
+  );
+
+  const closeRoom = () => {
+    if (!token || !confirm('Encerrar a sessão? Todas as fichas desta sessão serão apagadas.')) return;
+    socket.emit('room:close', { roomId, gmToken: token }, (res) => {
+      if (!res.ok) alert(res.error);
+    });
+  };
+
+  if (error) {
+    return (
+      <main className="center-page">
+        <p className="lead">{error}</p>
+        <Link to="/mestre" className="btn primary">
+          Voltar
+        </Link>
+      </main>
+    );
+  }
+
+  if (!room) return <main className="center-page muted">Entrando na sessão…</main>;
+
+  const online = room.players.filter((p) => p.online).length;
+
+  return (
+    <div className="gm">
+      <header className="topbar">
+        <div className="topbar-title">
+          <span className="logo small">Mausritter</span>
+          <span className="muted">
+            Mestre · {room.name} {room.hasPassword && '🔒'}
+          </span>
+        </div>
+        <nav className="gm-nav">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
+              {n.label}
+              {n.to === 'jogadores' && <span className="count">{online}</span>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="topbar-actions">
+          <ConnectionBadge />
+          <button className="btn danger ghost" onClick={closeRoom}>
+            Encerrar sessão
+          </button>
+        </div>
+      </header>
+      <main className="page">
+        <Outlet context={{ room, updateSheet } satisfies GmContext} />
+      </main>
+    </div>
+  );
+}
