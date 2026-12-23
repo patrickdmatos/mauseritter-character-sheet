@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, useMatch, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import type { RoomState, Sheet } from '@shared/types';
 import { ConnectionBadge } from '../../components/ConnectionBadge';
 import { onEveryConnect, socket } from '../../lib/socket';
@@ -14,8 +14,9 @@ export interface GmContext {
 export const useGm = () => useOutletContext<GmContext>();
 
 const NAV = [
-  { to: 'mapa', label: 'Hexcrawl' },
-  { to: 'npcs', label: "NPC's" },
+  { to: 'escudo', label: 'Escudo do mestre' },
+  { to: 'combate', label: 'Battle tracker' },
+  { to: 'npcs', label: "NPC's e criaturas" },
   { to: 'tabelas', label: 'Tabelas' },
   { to: 'jogadores', label: 'Jogadores' },
 ];
@@ -23,6 +24,8 @@ const NAV = [
 export function GmLayout() {
   const { roomId = '' } = useParams();
   const navigate = useNavigate();
+  // O Escudo do mestre ocupa a tela inteira abaixo da barra superior.
+  const fullScreen = useMatch('/mestre/:roomId/escudo') !== null;
   const [room, setRoom] = useState<RoomState | null>(null);
   const [error, setError] = useState('');
   const { send, isPending } = useDebouncedSender(300);
@@ -103,7 +106,7 @@ export function GmLayout() {
   const online = room.players.filter((p) => p.online).length;
 
   return (
-    <div className="gm">
+    <div className={`gm ${fullScreen ? 'gm-full' : ''}`}>
       <header className="topbar">
         <div className="topbar-title">
           <span className="logo small">Mausritter</span>
@@ -126,7 +129,7 @@ export function GmLayout() {
           </button>
         </div>
       </header>
-      <main className="page">
+      <main className={fullScreen ? 'page page-full' : 'page'}>
         <Outlet context={{ room, updateSheet } satisfies GmContext} />
       </main>
     </div>

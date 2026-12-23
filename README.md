@@ -37,6 +37,10 @@ client/src/
 - **Mestre:** ao criar a sessão, recebe um token que fica no navegador (`localStorage`). Só quem tem o token entra como mestre.
 - **Jogador:** entra pelo lobby com nome (e senha, se houver) e recebe um token próprio para voltar sem digitar a senha de novo.
 
+## Imagens das criaturas
+
+A aba **NPC's e criaturas** mostra o bestiário do livro como cartas. A arte de cada carta vem de `client/public/criaturas/<id>.png` (também aceita `.jpg` e `.webp`). Os ids são: `aranha`, `centopeia`, `cobra`, `coruja`, `corvo`, `fada`, `fantasma`, `gato`, `rato`, `ratazana` e `sapo`. Sem o arquivo, a carta mostra a moldura vazia. A imagem é recortada para preencher um quadro 4:3.
+
 ## Tabelas
 
 As tabelas marcadas com **“conferir com o livro”** foram reconstruídas de memória. Corrija o texto em `client/src/data/tables.ts` e remova `revisar: true`.

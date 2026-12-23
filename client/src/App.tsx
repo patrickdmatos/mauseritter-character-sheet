@@ -4,9 +4,11 @@ import { Home } from './pages/Home';
 import { Lobby } from './pages/Lobby';
 import { PlayerRoom } from './pages/PlayerRoom';
 import { GmLayout } from './pages/gm/GmLayout';
-import { HexMap, Npcs } from './pages/gm/Placeholder';
+import { Npcs } from './pages/gm/Npcs';
+import { BattleTracker } from './pages/gm/Placeholder';
 import { Players } from './pages/gm/Players';
 import { Tables } from './pages/gm/Tables';
+import { Shield } from './pages/gm/shield/Shield';
 
 export function App() {
   return (
@@ -15,7 +17,8 @@ export function App() {
       <Route path="/mestre" element={<CreateSession />} />
       <Route path="/mestre/:roomId" element={<GmLayout />}>
         <Route index element={<Navigate to="jogadores" replace />} />
-        <Route path="mapa" element={<HexMap />} />
+        <Route path="escudo" element={<Shield />} />
+        <Route path="combate" element={<BattleTracker />} />
         <Route path="npcs" element={<Npcs />} />
         <Route path="tabelas" element={<Tables />} />
         <Route path="jogadores" element={<Players />} />

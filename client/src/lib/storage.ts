@@ -29,3 +29,27 @@ export const playerCredentials = {
   set: (roomId: string, cred: PlayerCredentials) => localStorage.setItem(playerKey(roomId), JSON.stringify(cred)),
   remove: (roomId: string) => localStorage.removeItem(playerKey(roomId)),
 };
+
+// ---- Escudo do mestre (só neste navegador) ----
+
+const shieldKey = (roomId: string) => `mausritter:escudo:${roomId}`;
+const noteKey = (roomId: string, panelId: string) => `mausritter:nota:${roomId}:${panelId}`;
+
+export const shieldLayout = {
+  get<T>(roomId: string): T | null {
+    const raw = localStorage.getItem(shieldKey(roomId));
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  },
+  set: (roomId: string, layout: unknown) => localStorage.setItem(shieldKey(roomId), JSON.stringify(layout)),
+};
+
+export const shieldNotes = {
+  get: (roomId: string, panelId: string) => localStorage.getItem(noteKey(roomId, panelId)) ?? '',
+  set: (roomId: string, panelId: string, text: string) => localStorage.setItem(noteKey(roomId, panelId), text),
+  remove: (roomId: string, panelId: string) => localStorage.removeItem(noteKey(roomId, panelId)),
+};

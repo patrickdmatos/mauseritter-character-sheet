@@ -16,19 +16,11 @@ export function Placeholder({ title, children }: Props) {
   );
 }
 
-export function HexMap() {
+export function BattleTracker() {
   return (
-    <Placeholder title="Mapa Hexcrawl">
-      Aqui vai o editor do mapa de 19 hexágonos do principado, com descrição de cada hex, encontros, rumores e
-      facções.
-    </Placeholder>
-  );
-}
-
-export function Npcs() {
-  return (
-    <Placeholder title="NPC's">
-      Aqui vão os NPCs e criaturas da campanha, incluindo as tabelas de criaturas e encontros.
+    <Placeholder title="Battle tracker">
+      Aqui vai o controle de combate da mesa: ordem dos turnos, rodada atual, dano em PR e FOR e condições de ratos e
+      NPCs. Os dados continuam na mesa; o mestre só registra os resultados.
     </Placeholder>
   );
 }
