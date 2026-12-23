@@ -1427,6 +1427,21 @@ td.hit {
   font-size: 0.95rem;
 }
 
+.cc-house {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: rgba(15, 14, 13, 0.85);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .cc-flip {
   border: 1px solid var(--line-soft);
   border-radius: 999px;

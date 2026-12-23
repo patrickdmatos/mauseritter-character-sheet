@@ -1,5 +1,6 @@
 // Bestiário do Mausritter (versão zine em português, cap. 8 "Criaturas", págs. 22–24).
 // Mausritter © Isaac Williams (Losing Games), texto sob licença CC-BY 4.0.
+// Criaturas marcadas com `casa: true` (Besouro, Gigante sem pelo, Toupeira) são da casa, não do livro.
 //
 // Imagens: coloque o arquivo em client/public/criaturas/<id>.png (ou .jpg / .webp).
 
@@ -11,6 +12,10 @@ export interface Variation {
 export interface Creature {
   id: string;
   nome: string;
+  /** Linha de tipo da carta. Padrão: "Criatura". */
+  tipo?: string;
+  /** Criatura da casa (não está no livro). */
+  casa?: boolean;
   pr: number;
   for: number;
   des: number;
@@ -49,6 +54,35 @@ export const BESTIARY: Creature[] = [
         { nome: 'Arquiteta', desc: 'Tece túneis de teias confusos' },
         { nome: 'Interplanar', desc: 'Teletransporte (ação): até d6 x 25 cm' },
         { nome: 'Fantasma', desc: 'Só sofre dano de armas de prata ou mágicas' },
+      ],
+    },
+  },
+  {
+    id: 'besouro',
+    nome: 'Besouro',
+    tipo: 'Inseto',
+    casa: true,
+    pr: 10,
+    for: 14,
+    des: 6,
+    von: 4,
+    armadura: 3,
+    ataques: 'd8 mandíbula ou d12 investida (recarrega: não pode investir de novo na Rodada seguinte)',
+    critico: 'vira o rato de costas e o prende sob o casco',
+    especial: [
+      'Casco duro: Armadura 3',
+      'Domesticável: alimentado por uma semana, aceita sela ou carga',
+    ],
+    quer: 'comer, cavar e defender seu território',
+    variacoes: {
+      titulo: 'Besouros da campina',
+      itens: [
+        { nome: 'Rinoceronte', desc: 'Chifre enorme; a investida derruba o alvo' },
+        { nome: 'Bombardeiro', desc: 'Jato fervente d10 (recarrega como a investida)' },
+        { nome: 'Vaga-lume', desc: 'O abdômen brilha e ilumina como uma tocha' },
+        { nome: 'Escaravelho', desc: 'Manso e forte; ótimo animal de carga' },
+        { nome: 'Lucano', desc: 'Mandíbulas gigantes; d10 mordida' },
+        { nome: 'Joaninha', desc: 'Pequena e dócil, 4 PR; fácil de domesticar' },
       ],
     },
   },
@@ -213,6 +247,36 @@ export const BESTIARY: Creature[] = [
     },
   },
   {
+    id: 'gigante',
+    nome: 'Gigante sem pelo',
+    tipo: 'Humano',
+    casa: true,
+    pr: 40,
+    for: 20,
+    des: 6,
+    von: 12,
+    armadura: 1,
+    ataques: 'd12 pisão ou d10 vassourada (atinge todos os ratos num raio de 30 cm)',
+    critico: 'agarra o rato e o prende num pote',
+    especial: [
+      'Escala de Armada, como o Gato, mas ainda maior',
+      'Não entende os ratos: nenhuma comunicação é possível',
+      'Raramente nota um rato que fica imóvel e quieto',
+    ],
+    quer: 'livrar a casa das pragas',
+    variacoes: {
+      titulo: 'Gigantes sem pelo',
+      itens: [
+        { nome: 'Fazendeiro', desc: 'Espalha armadilhas e cria um gato' },
+        { nome: 'Criança', desc: 'Curiosa; quer um rato de estimação' },
+        { nome: 'Cozinheira', desc: 'Grita e ataca com a vassoura, mas deixa migalhas' },
+        { nome: 'Caçador de ratos', desc: 'Veneno, gaiolas e um cão farejador' },
+        { nome: 'Velho do moinho', desc: 'Deixa comida de propósito; talvez saiba dos ratos' },
+        { nome: 'Viajante', desc: 'Carroça cheia de cargas; leva ratos escondidos sem saber' },
+      ],
+    },
+  },
+  {
     id: 'rato',
     nome: 'Rato',
     pr: 3,
@@ -275,6 +339,34 @@ export const BESTIARY: Creature[] = [
         { nome: 'Slup', desc: 'Quer matar uma grande fera, não importa o custo' },
         { nome: 'Uuu', desc: 'Desesperado para provar sua força nas justas' },
         { nome: 'Puc', desc: 'Procurando a lendária Caneca da Verdade' },
+      ],
+    },
+  },
+  {
+    id: 'toupeira',
+    nome: 'Toupeira',
+    tipo: 'Roedor',
+    casa: true,
+    pr: 6,
+    for: 12,
+    des: 8,
+    von: 14,
+    armadura: 1,
+    ataques: 'd6 garras ou 2d6 mosquete de agulhas (recarregar leva uma ação)',
+    especial: [
+      'Cava um túnel do tamanho de um rato em uma Rodada',
+      'Enxerga mal à luz do dia; no escuro sente as vibrações e nunca é surpreendida',
+    ],
+    quer: 'aprimorar suas invenções e testá-las em alguém',
+    variacoes: {
+      titulo: 'Toupeiras inventoras',
+      itens: [
+        { nome: 'Engenheira', desc: 'Pilota uma escavadeira a vapor barulhenta' },
+        { nome: 'Alquimista', desc: 'Carrega d3 bombas de fumaça' },
+        { nome: 'Cartógrafa', desc: 'Vende mapas dos túneis, nem sempre corretos' },
+        { nome: 'Armeira', desc: 'Vende um mosquete de agulhas por um preço absurdo' },
+        { nome: 'Professora', desc: 'Dirige uma academia subterrânea; procura cobaias' },
+        { nome: 'Mineradora', desc: 'Achou um veio de gemas; pede escolta até a superfície' },
       ],
     },
   },
