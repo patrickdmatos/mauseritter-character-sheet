@@ -69,6 +69,24 @@ const PATHS = {
       <path d="M4 9.5h16M4 15h16M9.5 4v16" />
     </>
   ),
+  dado: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="8.5" cy="8.5" r="1.4" />
+        <circle cx="15.5" cy="8.5" r="1.4" />
+        <circle cx="12" cy="12" r="1.4" />
+        <circle cx="8.5" cy="15.5" r="1.4" />
+        <circle cx="15.5" cy="15.5" r="1.4" />
+      </g>
+    </>
+  ),
+  ficha: (
+    <>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M15 3v4h4M12.5 10.5v6M9.5 13.5h6" />
+    </>
+  ),
   combate: (
     <>
       <path d="m4 4 11 11M20 4 9 15" />

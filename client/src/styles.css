@@ -1466,7 +1466,8 @@ td.hit {
 
 /* caixa de texto em pergaminho, como nas cartas impressas */
 .cc-text,
-.cc-variations {
+.cc-variations,
+.cc-details {
   flex: 1;
   min-height: 150px;
   display: flex;
@@ -1970,7 +1971,8 @@ td.hit {
 }
 
 .creature-mini .cc-text,
-.creature-mini .cc-variations {
+.creature-mini .cc-variations,
+.creature-mini .cc-details {
   flex: none;
   min-height: 0;
   margin: 0;
@@ -2245,6 +2247,223 @@ td.hit {
 @media (prefers-reduced-motion: reduce) {
   .floating-card.is-flash .cc-face {
     animation: none;
+  }
+}
+
+/* NPCs: abas do bestiário, ações das cartas e ficha */
+
+.npcs-tabs .tab {
+  font-size: 1.15rem;
+}
+
+.npcs-create {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-slot > .creature-card {
+  flex: 1;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.card-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.npcs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.npcs-empty p {
+  margin: 0;
+}
+
+.npcs-empty .btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* verso da carta de NPC: detalhes da ficha */
+.cc-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 150px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: linear-gradient(#d9cfba, #c8bca3);
+  color: #1d1811;
+  font-size: 0.93rem;
+  line-height: 1.25;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.cc-details dt {
+  font-weight: 700;
+}
+
+.cc-details dd {
+  margin: 0;
+}
+
+.cc-details .muted {
+  color: #5b5244;
+  margin: 0;
+}
+
+/* modal da ficha de NPC */
+.npc-editor-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.npc-editor-intro p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.npc-editor-intro .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.npc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.npc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.npc-field.wide {
+  grid-column: 1 / -1;
+}
+
+.npc-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.npc-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.npc-control > input,
+.npc-control > textarea {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.npc-roll {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+}
+
+.npc-numbers {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.npc-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.npc-number small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.npc-number input {
+  width: 100%;
+  margin: 0;
+}
+
+.npc-disp {
+  font-size: 0.72rem;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.npc-disp.good {
+  color: var(--ok);
+}
+
+.npc-disp.bad {
+  color: var(--danger);
+}
+
+.npc-error {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
+.npc-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+  .npc-grid,
+  .npc-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .npc-numbers .npc-number:last-child {
+    grid-column: 1 / -1;
   }
 }
 

@@ -2,8 +2,12 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { useParams } from 'react-router-dom';
 import { shieldNotes } from '../../../lib/storage';
 import { Icon } from '../../../components/Icon';
+import { NPC_PREFIX, generateNpc } from '../../../lib/npc';
+import type { Npc } from '@shared/types';
 import { useFloatingCards } from '../FloatingCards';
 import { useGm } from '../GmLayout';
+import { NpcEditor } from '../NpcEditor';
+import { useCatalog } from '../catalog';
 import { COLS, PANEL_SIZES, ROWS, clamp, fits, type Cell, type Panel, type PanelKind } from './layout';
 import { CreaturePanel, NotePanel, PlayersPanel, TablePanel, panelTitle } from './panels';
 import { ShieldToolbar } from './ShieldToolbar';
@@ -26,6 +30,8 @@ export function Shield() {
   const { room } = useGm();
   const [panels, setPanels] = useShieldPanels(roomId);
   const { open: openCard } = useFloatingCards();
+  const { find } = useCatalog();
+  const [newNpc, setNewNpc] = useState<Npc | null>(null);
   const [gesture, setGesture] = useState<Gesture | null>(null);
   const [message, setMessage] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
@@ -169,7 +175,7 @@ export function Shield() {
                       aria-label="Título da nota"
                     />
                   ) : (
-                    <h3 className="sp-title">{panelTitle(p)}</h3>
+                    <h3 className="sp-title">{panelTitle(p, find)}</h3>
                   )}
                   {p.kind === 'jogadores' && <span className="badge">{room.players.filter((x) => x.online).length} online</span>}
                   <span className="sp-actions">
@@ -213,7 +219,16 @@ export function Shield() {
         </p>
       )}
 
-      <ShieldToolbar onAdd={addPanel} />
+      <ShieldToolbar onAdd={addPanel} onCreateNpc={() => setNewNpc(generateNpc())} />
+
+      {newNpc && (
+        <NpcEditor
+          initial={newNpc}
+          title="Novo NPC"
+          onClose={() => setNewNpc(null)}
+          onSaved={(npc) => openCard(NPC_PREFIX + npc.id)}
+        />
+      )}
     </section>
   );
 }
