@@ -15,6 +15,8 @@ export interface TableRow {
   /** Resultado do dado: número exato ou faixa [min, max]. */
   k: number | [number, number];
   cols: string[];
+  /** Criatura do bestiário: o nome vira link para a carta, e rolar esta linha abre a carta. */
+  criaturaId?: string;
 }
 
 export interface RandomTable {
@@ -57,7 +59,7 @@ const columns = (...cols: string[][]): TableRow[] =>
 const encounter = (k: TableRow['k'], id: string): TableRow => {
   const c = BESTIARY.find((x) => x.id === id);
   if (!c) throw new Error(`Criatura desconhecida: ${id}`);
-  return { k, cols: [c.nome, `${c.variacoes.titulo} (d6)`] };
+  return { k, cols: [c.nome, `${c.variacoes.titulo} (d6)`], criaturaId: c.id };
 };
 
 const FAVORAVEL = 'Favorável';

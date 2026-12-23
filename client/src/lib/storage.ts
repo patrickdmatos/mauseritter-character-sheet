@@ -53,3 +53,19 @@ export const shieldNotes = {
   set: (roomId: string, panelId: string, text: string) => localStorage.setItem(noteKey(roomId, panelId), text),
   remove: (roomId: string, panelId: string) => localStorage.removeItem(noteKey(roomId, panelId)),
 };
+
+const floatingKey = (roomId: string) => `mausritter:cartas:${roomId}`;
+
+/** Cartas de criatura flutuando nas telas do mestre. */
+export const floatingCards = {
+  get<T>(roomId: string): T | null {
+    const raw = localStorage.getItem(floatingKey(roomId));
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  },
+  set: (roomId: string, cards: unknown) => localStorage.setItem(floatingKey(roomId), JSON.stringify(cards)),
+};

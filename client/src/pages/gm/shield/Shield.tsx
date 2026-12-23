@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import { shieldLayout, shieldNotes } from '../../../lib/storage';
+import { shieldNotes } from '../../../lib/storage';
 import { Icon } from '../../../components/Icon';
+import { useFloatingCards } from '../FloatingCards';
 import { useGm } from '../GmLayout';
-import { COLS, PANEL_SIZES, ROWS, clamp, findSpot, fits, newPanelId, type Cell, type Panel, type PanelKind } from './layout';
+import { COLS, PANEL_SIZES, ROWS, clamp, fits, type Cell, type Panel, type PanelKind } from './layout';
 import { CreaturePanel, NotePanel, PlayersPanel, TablePanel, panelTitle } from './panels';
 import { ShieldToolbar } from './ShieldToolbar';
+import { SHIELD_FULL, addShieldPanel, useShieldPanels } from './store';
 
 interface Gesture {
   id: string;
@@ -22,12 +24,11 @@ const isControl = (el: EventTarget | null) => el instanceof Element && !!el.clos
 export function Shield() {
   const { roomId = '' } = useParams();
   const { room } = useGm();
-  const [panels, setPanels] = useState<Panel[]>(() => shieldLayout.get<Panel[]>(roomId) ?? []);
+  const [panels, setPanels] = useShieldPanels(roomId);
+  const { open: openCard } = useFloatingCards();
   const [gesture, setGesture] = useState<Gesture | null>(null);
   const [message, setMessage] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => shieldLayout.set(roomId, panels), [roomId, panels]);
 
   useEffect(() => {
     if (!message) return;
@@ -36,12 +37,16 @@ export function Shield() {
   }, [message]);
 
   const addPanel = (kind: PanelKind, extra: Partial<Panel> = {}) => {
-    const spot = findSpot(kind, panels);
-    if (!spot) {
-      setMessage('Não há espaço livre no escudo. Remova ou diminua um painel.');
-      return;
-    }
-    setPanels((ps) => [...ps, { id: newPanelId(), kind, ...spot, ...extra }]);
+    // Criaturas entram flutuando; o alfinete da carta as fixa no escudo.
+    if (kind === 'criatura' && extra.criaturaId) return openCard(extra.criaturaId);
+    if (!addShieldPanel(roomId, kind, extra)) setMessage(SHIELD_FULL);
+  };
+
+  /** Tira a criatura do escudo e volta a mostrá-la como carta flutuante. */
+  const float = (panel: Panel) => {
+    if (!panel.criaturaId) return;
+    openCard(panel.criaturaId);
+    setPanels((ps) => ps.filter((p) => p.id !== panel.id));
   };
 
   const update = (id: string, patch: Partial<Panel>) => setPanels((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)));
@@ -168,6 +173,11 @@ export function Shield() {
                   )}
                   {p.kind === 'jogadores' && <span className="badge">{room.players.filter((x) => x.online).length} online</span>}
                   <span className="sp-actions">
+                    {p.kind === 'criatura' && (
+                      <button type="button" className="icon-btn small" onClick={() => float(p)} title="Soltar do escudo (carta flutuante)">
+                        <Icon name="flutuar" size={15} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`icon-btn small ${p.fixo ? 'on' : ''}`}

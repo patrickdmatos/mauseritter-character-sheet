@@ -19,7 +19,6 @@ function CreatureArt({ creature }: { creature: Creature }) {
         <img
           src={`/criaturas/${creature.id}.${IMAGE_EXTS[ext]}`}
           alt={`Ilustração: ${creature.nome}`}
-          loading="lazy"
           onError={() => setExt((e) => e + 1)}
         />
       )}
