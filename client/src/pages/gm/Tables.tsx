@@ -62,7 +62,8 @@ function ReviewBadge() {
   );
 }
 
-function RollTable({ table }: { table: RandomTable }) {
+/** `embedded`: sem moldura nem âncora, para usar dentro de um painel do Escudo. */
+export function RollTable({ table, embedded }: { table: RandomTable; embedded?: boolean }) {
   // Um valor rolado por coluna (porColuna) ou um só para a linha inteira.
   const [rolls, setRolls] = useState<number[] | null>(null);
 
@@ -85,9 +86,9 @@ function RollTable({ table }: { table: RandomTable }) {
   };
 
   return (
-    <article id={`tabela-${table.id}`} className="box roll-table">
+    <article id={embedded ? undefined : `tabela-${table.id}`} className={embedded ? 'roll-table embedded' : 'box roll-table'}>
       <header>
-        <h3>{table.titulo}</h3>
+        {!embedded && <h3>{table.titulo}</h3>}
         <span className="dice-label">{table.porColuna ? `${table.dado} por coluna` : table.dado}</span>
         {table.revisar && <ReviewBadge />}
         <button className="btn primary small" onClick={roll}>
@@ -133,13 +134,15 @@ function RollTable({ table }: { table: RandomTable }) {
   );
 }
 
-function Prices({ table }: { table: PriceTable }) {
+export function Prices({ table, embedded }: { table: PriceTable; embedded?: boolean }) {
   return (
-    <article id={`preco-${table.id}`} className="box roll-table">
-      <header>
-        <h3>{table.titulo}</h3>
-        {table.revisar && <ReviewBadge />}
-      </header>
+    <article id={embedded ? undefined : `preco-${table.id}`} className={embedded ? 'roll-table embedded' : 'box roll-table'}>
+      {(!embedded || table.revisar) && (
+        <header>
+          {!embedded && <h3>{table.titulo}</h3>}
+          {table.revisar && <ReviewBadge />}
+        </header>
+      )}
       <div className="table-scroll">
         <table>
           <thead>

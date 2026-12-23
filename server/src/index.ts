@@ -32,8 +32,10 @@ const http = createServer(app);
 const io: IO = new Server(http, { maxHttpBufferSize: 2e6 });
 
 // Em produção o servidor também entrega o cliente compilado (client/dist).
+// Em `npm run dev` quem entrega o cliente é o Vite (porta 5173): servir aqui um dist antigo mostraria telas velhas.
+const isDev = process.env.npm_lifecycle_event === 'dev';
 const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
-if (existsSync(clientDist)) {
+if (!isDev && existsSync(clientDist)) {
   app.use(express.static(clientDist));
   app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
@@ -187,4 +189,5 @@ io.on('connection', (socket: ClientSocket) => {
 load();
 http.listen(PORT, () => {
   console.log(`[server] Mausritter ouvindo em http://localhost:${PORT}`);
+  if (isDev) console.log('[server] modo dev: abra o app pelo Vite em http://localhost:5173');
 });
