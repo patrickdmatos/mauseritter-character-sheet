@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { rollers } from '../../lib/dice';
+import { useFloatingCards } from './FloatingCards';
 import { PRICE_TABLES, RANDOM_TABLES, formatKey, rowFor, type PriceTable, type RandomTable } from '../../data/tables';
 
 export function Tables() {
@@ -66,10 +67,15 @@ function ReviewBadge() {
 export function RollTable({ table, embedded }: { table: RandomTable; embedded?: boolean }) {
   // Um valor rolado por coluna (porColuna) ou um só para a linha inteira.
   const [rolls, setRolls] = useState<number[] | null>(null);
+  const { open: openCard } = useFloatingCards();
 
   const roll = () => {
     const n = table.porColuna ? table.colunas.length : 1;
-    setRolls(Array.from({ length: n }, () => rollers[table.dado]()));
+    const next = Array.from({ length: n }, () => rollers[table.dado]());
+    setRolls(next);
+    // Tabela de encontros: mostra a carta da criatura sorteada.
+    const hit = table.porColuna ? undefined : rowFor(table, next[0]);
+    if (hit?.criaturaId) openCard(hit.criaturaId);
   };
 
   const resultText = rolls
@@ -120,7 +126,13 @@ export function RollTable({ table, embedded }: { table: RandomTable; embedded?: 
                   <td className="key-col">{formatKey(r.k)}</td>
                   {r.cols.map((c, j) => (
                     <td key={j} className={table.porColuna && isHit(i, j) ? 'hit' : ''}>
-                      {c}
+                      {j === 0 && r.criaturaId ? (
+                        <button type="button" className="link-btn" onClick={() => openCard(r.criaturaId!)} title={`Ver a carta: ${c}`}>
+                          {c}
+                        </button>
+                      ) : (
+                        c
+                      )}
                     </td>
                   ))}
                 </tr>

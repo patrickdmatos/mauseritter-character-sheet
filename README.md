@@ -39,7 +39,7 @@ client/src/
 
 ## Imagens das criaturas
 
-A aba **NPC's e criaturas** mostra o bestiário do livro como cartas. A arte de cada carta vem de `client/public/criaturas/<id>.png` (também aceita `.jpg` e `.webp`). Os ids são: `aranha`, `centopeia`, `cobra`, `coruja`, `corvo`, `fada`, `fantasma`, `gato`, `rato`, `ratazana` e `sapo`. Sem o arquivo, a carta mostra a moldura vazia. A imagem é recortada para preencher um quadro 4:3.
+A aba **NPC's e criaturas** mostra o bestiário do livro, mais três criaturas da casa, como cartas. A arte de cada carta vem de `client/public/criaturas/<id>.png` (também aceita `.jpg` e `.webp`). Os ids são: `aranha`, `besouro`, `centopeia`, `cobra`, `coruja`, `corvo`, `fada`, `fantasma`, `gato`, `gigante`, `rato`, `ratazana`, `sapo` e `toupeira`. Sem o arquivo, a carta mostra a moldura vazia. A imagem é recortada para preencher um quadro 4:3.
 
 ## Tabelas
 

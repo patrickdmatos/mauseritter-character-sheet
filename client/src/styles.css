@@ -1427,6 +1427,21 @@ td.hit {
   font-size: 0.95rem;
 }
 
+.cc-house {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: rgba(15, 14, 13, 0.85);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .cc-flip {
   border: 1px solid var(--line-soft);
   border-radius: 999px;
@@ -2117,6 +2132,120 @@ td.hit {
   background: var(--danger);
   color: #1a0f0c;
   font-weight: 600;
+}
+
+/* ---------- Cartas flutuantes (todas as telas do mestre) ---------- */
+
+.floating-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.floating-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
+}
+
+.floating-card .creature-card {
+  max-width: none;
+}
+
+.floating-card .creature-card:hover {
+  transform: none;
+}
+
+.floating-card.is-flash .cc-face {
+  animation: card-flash 0.7s ease-out;
+}
+
+@keyframes card-flash {
+  0% {
+    box-shadow:
+      inset 0 0 0 2px var(--accent),
+      inset 0 0 0 5px #0b0a09,
+      0 0 0 6px rgba(201, 169, 110, 0.75);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 2px var(--accent),
+      inset 0 0 0 5px #0b0a09,
+      0 0 0 0 rgba(201, 169, 110, 0);
+  }
+}
+
+.fc-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(27, 26, 24, 0.95);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.fc-bar:active {
+  cursor: grabbing;
+}
+
+.fc-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc-bar .icon-btn {
+  display: inline-grid;
+  place-items: center;
+}
+
+.floating-notice {
+  position: fixed;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 45;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* Nome de criatura nas tabelas: abre a carta flutuante */
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration-style: solid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-card.is-flash .cc-face {
+    animation: none;
+  }
 }
 
 /* ---------- Responsivo ---------- */

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useMatch, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import type { RoomState, Sheet } from '@shared/types';
 import { ConnectionBadge } from '../../components/ConnectionBadge';
+import { FloatingCardsProvider } from './FloatingCards';
 import { onEveryConnect, socket } from '../../lib/socket';
 import { gmTokens } from '../../lib/storage';
 import { useDebouncedSender } from '../../lib/useDebouncedSender';
@@ -106,32 +107,34 @@ export function GmLayout() {
   const online = room.players.filter((p) => p.online).length;
 
   return (
-    <div className={`gm ${fullScreen ? 'gm-full' : ''}`}>
-      <header className="topbar">
-        <div className="topbar-title">
-          <span className="logo small">Mausritter</span>
-          <span className="muted">
-            Mestre · {room.name} {room.hasPassword && '🔒'}
-          </span>
-        </div>
-        <nav className="gm-nav">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
-              {n.label}
-              {n.to === 'jogadores' && <span className="count">{online}</span>}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="topbar-actions">
-          <ConnectionBadge />
-          <button className="btn danger ghost" onClick={closeRoom}>
-            Encerrar sessão
-          </button>
-        </div>
-      </header>
-      <main className={fullScreen ? 'page page-full' : 'page'}>
-        <Outlet context={{ room, updateSheet } satisfies GmContext} />
-      </main>
-    </div>
+    <FloatingCardsProvider roomId={roomId}>
+      <div className={`gm ${fullScreen ? 'gm-full' : ''}`}>
+        <header className="topbar">
+          <div className="topbar-title">
+            <span className="logo small">Mausritter</span>
+            <span className="muted">
+              Mestre · {room.name} {room.hasPassword && '🔒'}
+            </span>
+          </div>
+          <nav className="gm-nav">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
+                {n.label}
+                {n.to === 'jogadores' && <span className="count">{online}</span>}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <ConnectionBadge />
+            <button className="btn danger ghost" onClick={closeRoom}>
+              Encerrar sessão
+            </button>
+          </div>
+        </header>
+        <main className={fullScreen ? 'page page-full' : 'page'}>
+          <Outlet context={{ room, updateSheet } satisfies GmContext} />
+        </main>
+      </div>
+    </FloatingCardsProvider>
   );
 }

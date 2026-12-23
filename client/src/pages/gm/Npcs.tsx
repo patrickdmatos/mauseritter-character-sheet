@@ -13,6 +13,7 @@ const searchText = (c: Creature) =>
   normalize(
     [
       c.nome,
+      c.tipo,
       c.ataques,
       c.critico,
       c.quer,

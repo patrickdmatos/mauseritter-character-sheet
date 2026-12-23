@@ -1,17 +1,22 @@
 // Tabelas aleatórias e de preços do sistema base do Mausritter.
 // Mausritter © Isaac Williams (Losing Games), texto sob licença CC-BY 4.0.
 //
-// Tabelas de criaturas e encontros ficam de fora: vão para o projeto de NPCs.
+// As fichas das criaturas ficam em bestiary.ts; a tabela de encontros usa essa lista.
+//
+// Tabelas sem `revisar` e com "Tabela da casa" na nota não são do livro: foram criadas para este app.
 //
 // `revisar: true` marca tabelas reconstruídas de memória e traduzidas livremente.
 // Confira com o livro em português e remova a marca depois de corrigir.
 
 import type { DiceKey } from '../lib/dice';
+import { BESTIARY } from './bestiary';
 
 export interface TableRow {
   /** Resultado do dado: número exato ou faixa [min, max]. */
   k: number | [number, number];
   cols: string[];
+  /** Criatura do bestiário: o nome vira link para a carta, e rolar esta linha abre a carta. */
+  criaturaId?: string;
 }
 
 export interface RandomTable {
@@ -48,6 +53,17 @@ const seq = (...rows: (string | string[])[]): TableRow[] =>
 /** Linhas para tabelas com várias colunas roladas separadamente. */
 const columns = (...cols: string[][]): TableRow[] =>
   cols[0].map((_, i) => ({ k: i + 1, cols: cols.map((c) => c[i]) }));
+
+
+/** Linha da tabela de encontros a partir de uma criatura do bestiário. */
+const encounter = (k: TableRow['k'], id: string): TableRow => {
+  const c = BESTIARY.find((x) => x.id === id);
+  if (!c) throw new Error(`Criatura desconhecida: ${id}`);
+  return { k, cols: [c.nome, `${c.variacoes.titulo} (d6)`], criaturaId: c.id };
+};
+
+const FAVORAVEL = 'Favorável';
+const DESFAVORAVEL = 'Desfavorável';
 
 // ---------------------------------------------------------------------------
 
@@ -142,6 +158,40 @@ export const RANDOM_TABLES: TableGroup[] = [
             [66, 'Nobre empobrecido', 'Chapéu de feltro', 'Perfume'],
           ] as [number, string, string, string][]
         ).map(([k, ...cols]) => ({ k, cols })),
+      },
+      {
+        id: 'pnj-desejos',
+        titulo: 'Desejos do PNJ',
+        dado: 'd8',
+        colunas: ['Desejo', 'Como aparece', 'Para os ratos'],
+        nota: 'Tabela da casa. 1–4 favoráveis aos ratos, 5–8 desfavoráveis.',
+        linhas: seq(
+          ['Amizade', 'Anda sozinho há tempo demais; ajuda quem o tratar como amigo', FAVORAVEL],
+          ['Segurança', 'Pagaria bem para alguém escoltar sua família até um lugar seguro', FAVORAVEL],
+          ['Conhecimento', 'Troca segredos da região por histórias das aventuras dos ratos', FAVORAVEL],
+          ['Proteger', 'Quer defender o povoado de uma ameaça e aceita qualquer aliado', FAVORAVEL],
+          ['Riqueza', 'Está atrás do mesmo tesouro que os ratos', DESFAVORAVEL],
+          ['Poder', 'Quer mandar no povoado e vê forasteiros como ameaça', DESFAVORAVEL],
+          ['Vingança', 'Culpa um dos ratos, ou alguém próximo a eles, por uma perda antiga', DESFAVORAVEL],
+          ['Escapar', 'Foge de uma dívida perigosa e entrega os ratos se isso o salvar', DESFAVORAVEL],
+        ),
+      },
+      {
+        id: 'pnj-relacoes',
+        titulo: 'Relações locais do PNJ',
+        dado: 'd8',
+        colunas: ['Relação', 'Na comunidade', 'Para os ratos'],
+        nota: 'Tabela da casa. 1–4 favoráveis aos ratos, 5–8 desfavoráveis.',
+        linhas: seq(
+          ['Querido', 'Todos confiam nele; ser visto ao seu lado abre portas', FAVORAVEL],
+          ['Bem relacionado', 'O líder local lhe deve um favor; pode conseguir uma audiência', FAVORAVEL],
+          ['Guia', 'Conhece cada trilha e túnel da região e mostra atalhos a quem o ajuda', FAVORAVEL],
+          ['Prestativo', 'É o curandeiro ou o ferreiro do lugar e atende os ratos a preço justo', FAVORAVEL],
+          ['Endividado', 'Deve grãos a ratazanas bandidas, que vigiam quem fala com ele', DESFAVORAVEL],
+          ['Rival', 'Inimigo jurado do burgomestre; quem anda com ele perde favores', DESFAVORAVEL],
+          ['Informante', 'Servo secreto de um gato-lorde: conta tudo o que ouve', DESFAVORAVEL],
+          ['Malvisto', 'Acusado de um crime antigo; o povoado desconfia de quem o defende', DESFAVORAVEL],
+        ),
       },
     ],
   },
@@ -387,6 +437,26 @@ export const RANDOM_TABLES: TableGroup[] = [
           ['Inundado', 'Desmoronou', 'Foi saqueado', 'Amaldiçoado', 'Tomado por fungos', 'Incendiado', 'Abandonado às pressas', 'Invadido', 'Congelado no tempo', 'Coberto de teias', 'Selado por magia', 'Ainda em uso'],
           ['Tabuleta de feitiço', 'Passagem secreta', 'Tesouro de um nobre', 'Mapa para outro lugar', 'Prisioneiro', 'Arma mágica', 'Diário com segredos', 'Altar ativo', 'Ovo de algo grande', 'Saída para o mundo humano', 'Fonte de água pura', 'Nada: era uma armadilha'],
         ),
+      },
+      {
+        id: 'encontros-criaturas',
+        titulo: 'Encontros com criaturas',
+        dado: 'd12',
+        colunas: ['Criatura', 'Role também'],
+        nota: "Tabela da casa com as criaturas do livro; ratos têm o dobro de chance. As fichas completas estão em NPC's e criaturas.",
+        linhas: [
+          encounter([1, 2], 'rato'),
+          encounter(3, 'ratazana'),
+          encounter(4, 'sapo'),
+          encounter(5, 'centopeia'),
+          encounter(6, 'aranha'),
+          encounter(7, 'cobra'),
+          encounter(8, 'corvo'),
+          encounter(9, 'fada'),
+          encounter(10, 'coruja'),
+          encounter(11, 'gato'),
+          encounter(12, 'fantasma'),
+        ],
       },
       {
         id: 'reacao',

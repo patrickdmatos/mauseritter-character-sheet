@@ -19,9 +19,13 @@ function CreatureArt({ creature }: { creature: Creature }) {
         <img
           src={`/criaturas/${creature.id}.${IMAGE_EXTS[ext]}`}
           alt={`Ilustração: ${creature.nome}`}
-          loading="lazy"
           onError={() => setExt((e) => e + 1)}
         />
+      )}
+      {creature.casa && (
+        <span className="cc-house" title="Criatura da casa: não está no livro">
+          Da casa
+        </span>
       )}
     </div>
   );
@@ -55,7 +59,7 @@ export function CreatureCard({ creature }: { creature: Creature }) {
           <CreatureArt creature={c} />
 
           <div className="cc-typeline">
-            <span>Criatura</span>
+            <span>{c.tipo ?? 'Criatura'}</span>
             <button type="button" className="cc-flip" onClick={() => setFlipped(true)}>
               ↻ {c.variacoes.titulo}
             </button>
