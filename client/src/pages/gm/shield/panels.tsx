@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ownerOf } from '@shared/inventory';
 import type { Attribute, Item, PlayerInfo, SlotId } from '@shared/types';
-import { BESTIARY } from '../../../data/bestiary';
+import type { Creature } from '../../../data/bestiary';
 import { PRICE_TABLES, findTable } from '../../../data/tables';
 import { Icon } from '../../../components/Icon';
 import { shieldNotes } from '../../../lib/storage';
 import { Prices, RollTable } from '../Tables';
 import { useGm } from '../GmLayout';
+import { useCatalog } from '../catalog';
 import type { Panel } from './layout';
 
 // ---------------------------------------------------------------- Jogadores
@@ -105,7 +106,7 @@ const STATS = [
 ] as const;
 
 export function CreaturePanel({ panel }: { panel: Panel }) {
-  const c = BESTIARY.find((x) => x.id === panel.criaturaId);
+  const c = useCatalog().find(panel.criaturaId);
   const [variations, setVariations] = useState(false);
   if (!c) return <p className="muted panel-empty">Criatura não encontrada.</p>;
 
@@ -143,9 +144,20 @@ export function CreaturePanel({ panel }: { panel: Panel }) {
         </p>
       </div>
       <button type="button" className="cc-flip" onClick={() => setVariations((v) => !v)} aria-expanded={variations}>
-        {variations ? '▾' : '▸'} {c.variacoes.titulo} (d6)
+        {variations ? '▾' : '▸'} {c.variacoes.titulo}
+        {!c.npcId && ' (d6)'}
       </button>
-      {variations && (
+      {variations && c.npcId && (
+        <dl className="cc-details">
+          {c.variacoes.itens.map((v) => (
+            <div key={v.nome}>
+              <dt>{v.nome}</dt>
+              <dd>{v.desc}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {variations && !c.npcId && (
         <ol className="cc-variations">
           {c.variacoes.itens.map((v, i) => (
             <li key={v.nome}>
@@ -194,12 +206,12 @@ export function TablePanel({ panel }: { panel: Panel }) {
 }
 
 /** Título do painel no cabeçalho. */
-export function panelTitle(panel: Panel): string {
+export function panelTitle(panel: Panel, find: (id: string | undefined) => Creature | undefined): string {
   switch (panel.kind) {
     case 'jogadores':
       return 'Jogadores';
     case 'criatura':
-      return BESTIARY.find((c) => c.id === panel.criaturaId)?.nome ?? 'Criatura';
+      return find(panel.criaturaId)?.nome ?? 'Criatura';
     case 'nota':
       return panel.titulo || 'Nota';
     case 'tabela':

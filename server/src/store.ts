@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { RoomState, RoomSummary, Sheet } from '../../shared/types';
+import type { Npc, RoomState, RoomSummary, Sheet } from '../../shared/types';
 
 export interface StoredPlayer {
   id: string;
@@ -18,6 +18,8 @@ export interface StoredRoom {
   gmToken: string;
   createdAt: number;
   players: StoredPlayer[];
+  /** Ausente nas sessões criadas antes dos NPCs. */
+  npcs?: Npc[];
 }
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data');
@@ -97,6 +99,7 @@ export function roomState(room: StoredRoom): RoomState {
       online: isPlayerOnline(room.id, p.id),
       sheet: p.sheet,
     })),
+    npcs: room.npcs ?? [],
   };
 }
 

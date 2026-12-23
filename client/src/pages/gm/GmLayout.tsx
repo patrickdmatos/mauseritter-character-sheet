@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useMatch, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import type { RoomState, Sheet } from '@shared/types';
+import type { Npc, RoomState, Sheet } from '@shared/types';
 import { ConnectionBadge } from '../../components/ConnectionBadge';
 import { FloatingCardsProvider } from './FloatingCards';
+import { CatalogContext, buildCatalog } from './catalog';
+import { removeCreaturePanels } from './shield/store';
+import { NPC_PREFIX } from '../../lib/npc';
 import { onEveryConnect, socket } from '../../lib/socket';
 import { gmTokens } from '../../lib/storage';
 import { useDebouncedSender } from '../../lib/useDebouncedSender';
@@ -10,7 +13,12 @@ import { useDebouncedSender } from '../../lib/useDebouncedSender';
 export interface GmContext {
   room: RoomState;
   updateSheet: (playerId: string, sheet: Sheet) => void;
+  /** Cria ou atualiza um NPC. Resolve com a mensagem de erro, ou null se deu certo. */
+  saveNpc: (npc: Npc) => Promise<string | null>;
+  deleteNpc: (npcId: string) => void;
 }
+
+const SERVER_SILENT = 'O servidor não respondeu. Se ele estava rodando antes desta versão, reinicie o npm run dev.';
 
 export const useGm = () => useOutletContext<GmContext>();
 
@@ -41,6 +49,7 @@ export function GmLayout() {
     // Edições locais ainda não enviadas têm prioridade sobre o que vem do servidor.
     const keepPending = (incoming: RoomState) => (prev: RoomState | null): RoomState => ({
       ...incoming,
+      npcs: incoming.npcs ?? [],
       players: incoming.players.map((p) => {
         const local = prev?.players.find((x) => x.id === p.id);
         return local && isPending(p.id) ? { ...p, sheet: local.sheet } : p;
@@ -84,6 +93,37 @@ export function GmLayout() {
     [roomId, send],
   );
 
+  const saveNpc = useCallback(
+    (npc: Npc) =>
+      new Promise<string | null>((resolve) => {
+        setRoom((r) => {
+          if (!r) return r;
+          const exists = r.npcs.some((n) => n.id === npc.id);
+          return { ...r, npcs: exists ? r.npcs.map((n) => (n.id === npc.id ? npc : n)) : [...r.npcs, npc] };
+        });
+        socket.timeout(5000).emit('npc:save', { roomId, npc }, (err, res) => {
+          if (err) return resolve(SERVER_SILENT);
+          resolve(res.ok ? null : res.error);
+        });
+      }),
+    [roomId],
+  );
+
+  const deleteNpc = useCallback(
+    (npcId: string) => {
+      setRoom((r) => r && { ...r, npcs: r.npcs.filter((n) => n.id !== npcId) });
+      removeCreaturePanels(roomId, NPC_PREFIX + npcId);
+      socket.timeout(5000).emit('npc:delete', { roomId, npcId }, (err, res) => {
+        if (err) alert(SERVER_SILENT);
+        else if (!res.ok) alert(res.error);
+      });
+    },
+    [roomId],
+  );
+
+  const npcs = room?.npcs;
+  const catalog = useMemo(() => buildCatalog(npcs ?? []), [npcs]);
+
   const closeRoom = () => {
     if (!token || !confirm('Encerrar a sessão? Todas as fichas desta sessão serão apagadas.')) return;
     socket.emit('room:close', { roomId, gmToken: token }, (res) => {
@@ -107,34 +147,36 @@ export function GmLayout() {
   const online = room.players.filter((p) => p.online).length;
 
   return (
-    <FloatingCardsProvider roomId={roomId}>
-      <div className={`gm ${fullScreen ? 'gm-full' : ''}`}>
-        <header className="topbar">
-          <div className="topbar-title">
-            <span className="logo small">Mausritter</span>
-            <span className="muted">
-              Mestre · {room.name} {room.hasPassword && '🔒'}
-            </span>
-          </div>
-          <nav className="gm-nav">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
-                {n.label}
-                {n.to === 'jogadores' && <span className="count">{online}</span>}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="topbar-actions">
-            <ConnectionBadge />
-            <button className="btn danger ghost" onClick={closeRoom}>
-              Encerrar sessão
-            </button>
-          </div>
-        </header>
-        <main className={fullScreen ? 'page page-full' : 'page'}>
-          <Outlet context={{ room, updateSheet } satisfies GmContext} />
-        </main>
-      </div>
-    </FloatingCardsProvider>
+    <CatalogContext.Provider value={catalog}>
+      <FloatingCardsProvider roomId={roomId}>
+        <div className={`gm ${fullScreen ? 'gm-full' : ''}`}>
+          <header className="topbar">
+            <div className="topbar-title">
+              <span className="logo small">Mausritter</span>
+              <span className="muted">
+                Mestre · {room.name} {room.hasPassword && '🔒'}
+              </span>
+            </div>
+            <nav className="gm-nav">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
+                  {n.label}
+                  {n.to === 'jogadores' && <span className="count">{online}</span>}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="topbar-actions">
+              <ConnectionBadge />
+              <button className="btn danger ghost" onClick={closeRoom}>
+                Encerrar sessão
+              </button>
+            </div>
+          </header>
+          <main className={fullScreen ? 'page page-full' : 'page'}>
+            <Outlet context={{ room, updateSheet, saveNpc, deleteNpc } satisfies GmContext} />
+          </main>
+        </div>
+      </FloatingCardsProvider>
+    </CatalogContext.Provider>
   );
 }

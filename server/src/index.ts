@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
 import { createBlankSheet, uid } from '../../shared/sheet';
-import type { ClientToServerEvents, ServerToClientEvents, Sheet } from '../../shared/types';
+import type { ClientToServerEvents, Npc, ServerToClientEvents, Sheet } from '../../shared/types';
 import {
   checkPassword,
   deleteRoom,
@@ -26,6 +26,8 @@ type ClientSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<st
 
 const PORT = Number(process.env.PORT ?? 3001);
 const MAX_NAME = 60;
+const MAX_NPCS = 300;
+const MAX_TEXT = 1000;
 
 const app = express();
 const http = createServer(app);
@@ -56,6 +58,31 @@ function broadcastRoomToGm(roomId: string) {
 function isSheet(value: unknown): value is Sheet {
   return typeof value === 'object' && value !== null && 'inventario' in value && 'for' in value;
 }
+
+const NPC_TEXT = [
+  'nome', 'tipo', 'base', 'ataques', 'critico', 'signo', 'pelagem', 'visual',
+  'antecedente', 'itens', 'desejo', 'relacao', 'local', 'notas',
+] as const;
+const NPC_NUMBERS = ['pr', 'for', 'des', 'von', 'armadura'] as const;
+
+/** Valida e limpa uma ficha de NPC vinda do cliente. */
+function cleanNpc(value: unknown): Npc | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const id = String(v.id ?? '').slice(0, 40);
+  if (!id) return null;
+  const npc = { id } as Npc;
+  for (const k of NPC_TEXT) npc[k] = String(v[k] ?? '').slice(0, k === 'notas' ? MAX_TEXT * 4 : MAX_TEXT);
+  for (const k of NPC_NUMBERS) {
+    const n = Math.round(Number(v[k]));
+    npc[k] = Number.isFinite(n) ? Math.min(Math.max(n, 0), 999) : 0;
+  }
+  npc.nome = npc.nome.trim().slice(0, MAX_NAME) || 'NPC sem nome';
+  return npc;
+}
+
+/** O socket é o mestre desta sala? */
+const isGmOf = (socket: ClientSocket, roomId: string) => socket.data.role === 'gm' && socket.data.roomId === roomId;
 
 /** Sai da sala atual (troca de sala, saída explícita ou desconexão). */
 function leaveCurrentRoom(socket: ClientSocket) {
@@ -99,6 +126,7 @@ io.on('connection', (socket: ClientSocket) => {
       gmToken: token(),
       createdAt: Date.now(),
       players: [],
+      npcs: [],
     };
     rooms.set(room.id, room);
     scheduleSave();
@@ -168,6 +196,31 @@ io.on('connection', (socket: ClientSocket) => {
     const payload = { playerId, sheet, by: role } as const;
     // Envia para o mestre e para o jogador dono da ficha, exceto quem enviou.
     socket.to(gmChannel(roomId)).to(playerChannel(roomId, playerId)).emit('sheet:changed', payload);
+  });
+
+  socket.on('npc:save', ({ roomId, npc }, ack) => {
+    const room = rooms.get(roomId);
+    if (!room || !isGmOf(socket, roomId)) return ack({ ok: false, error: 'Sem permissão.' });
+    const clean = cleanNpc(npc);
+    if (!clean) return ack({ ok: false, error: 'Ficha de NPC inválida.' });
+
+    const npcs = (room.npcs ??= []);
+    const i = npcs.findIndex((n) => n.id === clean.id);
+    if (i >= 0) npcs[i] = clean;
+    else if (npcs.length >= MAX_NPCS) return ack({ ok: false, error: `Limite de ${MAX_NPCS} NPCs por sessão.` });
+    else npcs.push(clean);
+    scheduleSave();
+    broadcastRoomToGm(roomId);
+    ack({ ok: true });
+  });
+
+  socket.on('npc:delete', ({ roomId, npcId }, ack) => {
+    const room = rooms.get(roomId);
+    if (!room || !isGmOf(socket, roomId)) return ack({ ok: false, error: 'Sem permissão.' });
+    room.npcs = (room.npcs ?? []).filter((n) => n.id !== npcId);
+    scheduleSave();
+    broadcastRoomToGm(roomId);
+    ack({ ok: true });
   });
 
   socket.on('room:close', ({ roomId, gmToken }, ack) => {

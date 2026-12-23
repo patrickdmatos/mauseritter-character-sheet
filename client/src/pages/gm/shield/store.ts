@@ -47,3 +47,8 @@ export function addShieldPanel(roomId: string, kind: PanelKind, extra: Partial<P
 }
 
 export const SHIELD_FULL = 'Não há espaço livre no escudo. Remova ou diminua um painel.';
+
+/** Remove do escudo os painéis de uma criatura (por exemplo, um NPC apagado). */
+export function removeCreaturePanels(roomId: string, criaturaId: string) {
+  if (get(roomId).some((p) => p.criaturaId === criaturaId)) set(roomId, (ps) => ps.filter((p) => p.criaturaId !== criaturaId));
+}

@@ -60,6 +60,34 @@ export interface Sheet {
   banco: string;
 }
 
+// ---- NPCs ----
+
+/** Ficha compacta de NPC, criada pelo mestre e guardada na sessão. */
+export interface Npc {
+  id: string;
+  nome: string;
+  /** Linha de tipo da carta: "Rato", "Toupeira"... */
+  tipo: string;
+  /** Criatura do bestiário usada como arte da carta (id da imagem). */
+  base: string;
+  pr: number;
+  for: number;
+  des: number;
+  von: number;
+  armadura: number;
+  ataques: string;
+  critico: string;
+  signo: string;
+  pelagem: string;
+  visual: string;
+  antecedente: string;
+  itens: string;
+  desejo: string;
+  relacao: string;
+  local: string;
+  notas: string;
+}
+
 // ---- Sessões / salas ----
 
 export interface RoomSummary {
@@ -83,6 +111,8 @@ export interface RoomState {
   name: string;
   hasPassword: boolean;
   players: PlayerInfo[];
+  /** NPCs da sessão (só o mestre recebe). */
+  npcs: Npc[];
 }
 
 export type Ack<T = object> = (res: ({ ok: true } & T) | { ok: false; error: string }) => void;
@@ -97,6 +127,8 @@ export interface ClientToServerEvents {
     ack: Ack<{ roomName: string; player: PlayerInfo; playerToken: string }>,
   ) => void;
   'sheet:update': (data: { roomId: string; playerId: string; sheet: Sheet }) => void;
+  'npc:save': (data: { roomId: string; npc: Npc }, ack: Ack) => void;
+  'npc:delete': (data: { roomId: string; npcId: string }, ack: Ack) => void;
   'room:close': (data: { roomId: string; gmToken: string }, ack: Ack) => void;
   'room:leave': () => void;
 }

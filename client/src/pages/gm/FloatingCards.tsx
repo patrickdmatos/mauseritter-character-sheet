@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { CreatureCard } from '../../components/CreatureCard';
 import { Icon } from '../../components/Icon';
-import { BESTIARY } from '../../data/bestiary';
+import { useCatalog } from './catalog';
 import { floatingCards } from '../../lib/storage';
 import { newPanelId } from './shield/layout';
 import { SHIELD_FULL, addShieldPanel } from './shield/store';
@@ -42,8 +42,14 @@ export function FloatingCardsProvider({ roomId, children }: { roomId: string; ch
   const [flash, setFlash] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [, setViewport] = useState(0);
+  const { find } = useCatalog();
 
   useEffect(() => floatingCards.set(roomId, cards), [roomId, cards]);
+
+  // Fecha as cartas de NPCs que foram apagados.
+  useEffect(() => {
+    setCards((cs) => (cs.every((c) => find(c.criaturaId)) ? cs : cs.filter((c) => find(c.criaturaId))));
+  }, [find]);
 
   // Reposiciona as cartas se a janela diminuir.
   useEffect(() => {
@@ -64,8 +70,9 @@ export function FloatingCardsProvider({ roomId, children }: { roomId: string; ch
     return () => clearTimeout(t);
   }, [notice]);
 
+  // Sem conferir o catálogo aqui: um NPC recém-salvo pode ainda não estar nele.
+  // Cartas sem criatura não aparecem e são removidas pelo efeito acima.
   const open = useCallback((criaturaId: string) => {
-    if (!BESTIARY.some((c) => c.id === criaturaId)) return;
     setCards((cs) => {
       const existing = cs.find((c) => c.criaturaId === criaturaId);
       if (existing) return cs.map((c) => (c === existing ? { ...c, z: topZ(cs) + 1 } : c));
@@ -121,7 +128,7 @@ export function FloatingCardsProvider({ roomId, children }: { roomId: string; ch
 
       <div className="floating-layer">
         {cards.map((card) => {
-          const creature = BESTIARY.find((c) => c.id === card.criaturaId);
+          const creature = find(card.criaturaId);
           if (!creature) return null;
           const pos = clampToViewport(card.x, card.y);
           return (

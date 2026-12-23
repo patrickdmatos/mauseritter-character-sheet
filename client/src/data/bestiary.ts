@@ -16,6 +16,12 @@ export interface Creature {
   tipo?: string;
   /** Criatura da casa (não está no livro). */
   casa?: boolean;
+  /** Id da imagem em public/criaturas/ (padrão: o próprio id). */
+  arte?: string;
+  /** Selo no canto da arte (padrão: "Da casa" nas criaturas da casa). */
+  selo?: string;
+  /** Carta gerada a partir de um NPC da sessão: o verso mostra os detalhes, não uma tabela d6. */
+  npcId?: string;
   pr: number;
   for: number;
   des: number;
